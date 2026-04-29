@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="NOVA Solar"/>
+<meta name="theme-color" content="#f59e0b"/>
+<link rel="manifest" href="manifest.json"/>
+<title>NOVA – Solar B2B Cold Call AI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Space+Grotesk:wght@400;600;700&display=swap');
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;-webkit-text-size-adjust:100%;}
+body{height:100vh;height:100dvh;background:linear-gradient(135deg,#0a0f1e 0%,#0d1b2a 50%,#051015 100%);font-family:'DM Mono','Courier New',monospace;color:#e2f0ff;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(245,158,11,0.3);border-radius:2px;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+@keyframes pulse-ring{0%{transform:scale(0.8);opacity:1}100%{transform:scale(2.8);opacity:0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes soundwave{0%,100%{height:3px}50%{height:16px}}
+.grid-bg{position:fixed;inset:0;opacity:0.04;background-image:linear-gradient(#f59e0b 1px,transparent 1px),linear-gradient(90deg,#f59e0b 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.flare{position:fixed;top:-60px;right:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,0.18) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+/* INSTALL BANNER */
+#installBanner{display:none;align-items:center;gap:10px;padding:9px 14px;background:linear-gradient(90deg,rgba(245,158,11,0.15),rgba(245,158,11,0.07));border-bottom:1px solid rgba(245,158,11,0.3);z-index:20;flex-shrink:0;}
+#installBanner span{font-size:11px;color:#fde68a;flex:1;}
+.btn-install-banner{padding:5px 13px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:7px;color:#0a0f1e;cursor:pointer;font-family:'DM Mono',monospace;}
+.btn-x{background:none;border:none;color:#64748b;font-size:16px;cursor:pointer;padding:2px 5px;}
+
+/* HEADER */
+header{padding:11px 15px;padding-top:calc(11px + env(safe-area-inset-top));border-bottom:1px solid rgba(245,158,11,0.2);display:flex;align-items:center;justify-content:space-between;background:rgba(10,15,30,0.92);backdrop-filter:blur(12px);z-index:10;flex-shrink:0;}
+.hl{display:flex;align-items:center;gap:9px;}
+.logo{width:31px;height:31px;border-radius:7px;background:linear-gradient(135deg,#f59e0b,#ef4444);display:flex;align-items:center;justify-content:center;font-size:15px;}
+.lname{font-size:13px;font-weight:700;letter-spacing:0.12em;color:#f59e0b;}
+.lsub{font-size:9px;color:#64748b;letter-spacing:0.08em;}
+.hr{display:flex;align-items:center;gap:9px;}
+.fact{background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:5px;padding:3px 8px;font-size:9px;color:#f59e0b;max-width:115px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.ctimer{display:flex;align-items:center;gap:5px;}
+.cdot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;animation:blink 1s infinite;}
+.ctime{font-size:12px;color:#22c55e;font-weight:700;letter-spacing:0.1em;}
+
+/* VOICE INDICATOR */
+.vi{display:none;align-items:center;gap:5px;padding:2px 8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3);border-radius:16px;}
+.vbars{display:flex;align-items:center;gap:2px;height:16px;}
+.vbar{width:3px;background:#f59e0b;border-radius:2px;height:3px;transition:height 0.1s;}
+.vbar.on{animation:soundwave 0.4s ease-in-out infinite;}
+.vbar:nth-child(2).on{animation-delay:.1s}
+.vbar:nth-child(3).on{animation-delay:.2s}
+.vbar:nth-child(4).on{animation-delay:.15s}
+.vbar:nth-child(5).on{animation-delay:.05s}
+.vi span{font-size:9px;color:#f59e0b;}
+
+/* BODY */
+.wrap{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:1;}
+
+/* SETUP */
+#setup{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px;overflow-y:auto;}
+.si{width:100%;max-width:400px;animation:slideUp 0.5s ease-out;}
+.hero{text-align:center;margin-bottom:22px;}
+.hero-emoji{font-size:50px;display:block;margin-bottom:9px;animation:float 3s ease-in-out infinite;}
+.hero-title{font-family:'Space Grotesk',sans-serif;font-size:21px;font-weight:700;background:linear-gradient(135deg,#f59e0b,#fde68a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.02em;margin-bottom:4px;}
+.hero-sub{font-size:10px;color:#64748b;}
+.card{background:rgba(255,255,255,0.03);border:1px solid rgba(245,158,11,0.2);border-radius:14px;padding:20px;backdrop-filter:blur(10px);}
+.lbl{font-size:9px;color:#f59e0b;letter-spacing:0.14em;display:block;margin-bottom:5px;}
+.lbl.s{color:#94a3b8;}
+.inp{width:100%;padding:11px 13px;margin-bottom:11px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#e2f0ff;font-size:14px;font-family:'DM Mono',monospace;-webkit-appearance:none;transition:border-color .2s;}
+.inp:focus{outline:none;border-color:rgba(245,158,11,.5);}
+.vtoggle{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;padding:10px 12px;background:rgba(245,158,11,0.05);border:1px solid rgba(245,158,11,0.15);border-radius:8px;}
+.vtlbl{font-size:11px;color:#fde68a;}
+.vtsub{font-size:9px;color:#64748b;margin-top:1px;}
+.tswitch{position:relative;width:40px;height:22px;flex-shrink:0;}
+.tswitch input{opacity:0;width:0;height:0;}
+.tslider{position:absolute;cursor:pointer;inset:0;background:rgba(255,255,255,0.1);border-radius:22px;transition:.3s;}
+.tslider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background:#64748b;border-radius:50%;transition:.3s;}
+input:checked+.tslider{background:rgba(245,158,11,0.4);}
+input:checked+.tslider:before{transform:translateX(18px);background:#f59e0b;}
+.btn-start{width:100%;padding:13px;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:10px;color:#0a0f1e;font-size:13px;font-weight:700;letter-spacing:.1em;cursor:pointer;font-family:'DM Mono',monospace;box-shadow:0 4px 18px rgba(245,158,11,.35);transition:all .2s;}
+.btn-start:active{transform:scale(.98);}
+.btn-start:disabled{background:rgba(255,255,255,.06);color:#374151;box-shadow:none;cursor:not-allowed;}
+.ftags{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap;}
+.ftag{font-size:8px;padding:3px 9px;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:20px;color:#f59e0b;letter-spacing:.06em;}
+
+/* CHAT */
+#chat{flex:1;display:none;flex-direction:column;overflow:hidden;}
+.stagebar{display:flex;align-items:center;background:rgba(5,10,20,.7);border-bottom:1px solid rgba(245,158,11,.1);padding:7px 13px;overflow-x:auto;flex-shrink:0;}
+.stagebar::-webkit-scrollbar{display:none;}
+.si2{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.sdot{width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:8px;color:#64748b;transition:all .3s;}
+.sdot.done{background:linear-gradient(135deg,#f59e0b,#ef4444);border-color:transparent;color:#000;}
+.sdot.active{background:rgba(245,158,11,.25);border-color:#f59e0b;color:#f59e0b;}
+.slbl{font-size:9px;color:#374151;white-space:nowrap;transition:color .3s;}
+.slbl.active{color:#f59e0b;font-weight:700;}
+.slbl.done{color:#64748b;}
+.ssep{width:12px;height:1px;background:rgba(255,255,255,.08);margin:0 3px;flex-shrink:0;}
+
+.infobar{display:flex;align-items:center;justify-content:space-between;padding:6px 13px;background:rgba(245,158,11,.04);border-bottom:1px solid rgba(245,158,11,.1);flex-shrink:0;}
+.ibname{font-size:11px;color:#fde68a;font-weight:600;}
+.ibcontact{font-size:10px;color:#64748b;}
+.ibr{display:flex;align-items:center;gap:7px;}
+.ibcount{font-size:9px;color:#64748b;}
+.btn-mute{padding:3px 9px;font-size:9px;font-family:'DM Mono',monospace;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:12px;color:#f59e0b;cursor:pointer;display:flex;align-items:center;gap:3px;transition:all .2s;}
+.btn-mute.off{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1);color:#64748b;}
+
+.msgs{flex:1;overflow-y:auto;padding:13px;display:flex;flex-direction:column;gap:9px;}
+.mrow{display:flex;gap:7px;animation:slideUp .25s ease-out;}
+.mrow.u{flex-direction:row-reverse;}
+.avwrap{position:relative;flex-shrink:0;}
+.av{width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,#1a2540,#0d2035);border:1.5px solid rgba(245,158,11,.3);display:flex;align-items:center;justify-content:center;font-size:13px;}
+.mrow.u .av{background:rgba(245,158,11,.15);border-color:rgba(245,158,11,.4);}
+.sp1{position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(245,158,11,.6);display:none;animation:pulse-ring 1.2s infinite;}
+.sp2{position:absolute;inset:-8px;border-radius:50%;border:1.5px solid rgba(245,158,11,.3);display:none;animation:pulse-ring 1.2s .3s infinite;}
+.mbody{max-width:80%;}
+.bubble{padding:9px 12px;font-size:13px;line-height:1.55;color:#d1e8ff;background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.15);border-radius:4px 12px 12px 12px;}
+.mrow.u .bubble{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.2);border-radius:12px 4px 12px 12px;}
+.mfoot{display:flex;align-items:center;gap:7px;margin-top:2px;padding-left:3px;}
+.mmeta{font-size:8px;color:#374151;}
+.btn-replay{background:none;border:none;font-size:11px;cursor:pointer;color:#4b5563;transition:color .15s;padding:0;}
+.btn-replay:hover{color:#f59e0b;}
+.tdots{display:flex;gap:4px;align-items:center;padding:9px 12px;}
+.tdot{width:6px;height:6px;border-radius:50%;background:#f59e0b;}
+.tdot:nth-child(1){animation:blink 1s 0s infinite;}
+.tdot:nth-child(2){animation:blink 1s .2s infinite;}
+.tdot:nth-child(3){animation:blink 1s .4s infinite;}
+
+.qr{padding:5px 11px;display:flex;gap:5px;flex-wrap:nowrap;overflow-x:auto;flex-shrink:0;}
+.qr::-webkit-scrollbar{display:none;}
+.qbtn{font-size:10px;padding:5px 10px;white-space:nowrap;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:20px;color:#94a3b8;cursor:pointer;font-family:'DM Mono',monospace;flex-shrink:0;transition:all .15s;}
+.qbtn:active{border-color:rgba(245,158,11,.4);color:#f59e0b;}
+
+.iarea{padding:9px 11px;padding-bottom:calc(9px + env(safe-area-inset-bottom));border-top:1px solid rgba(245,158,11,.1);display:flex;gap:7px;align-items:flex-end;background:rgba(5,10,20,.85);flex-shrink:0;}
+.tinput{flex:1;padding:10px 12px;background:rgba(255,255,255,.05);border:1px solid rgba(245,158,11,.2);border-radius:10px;color:#e2f0ff;font-size:14px;font-family:'DM Mono',monospace;resize:none;line-height:1.45;-webkit-appearance:none;transition:border-color .2s;}
+.tinput:focus{outline:none;border-color:rgba(245,158,11,.5);}
+.ibtns{display:flex;flex-direction:column;gap:5px;}
+.bsend{width:41px;height:41px;background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:9px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(245,158,11,.3);transition:all .15s;}
+.bsend:active{transform:scale(.93);}
+.bsend:disabled{background:rgba(255,255,255,.06);box-shadow:none;cursor:not-allowed;}
+.bend{width:41px;height:41px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:9px;cursor:pointer;font-size:15px;color:#ef4444;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.bend:active{background:rgba(239,68,68,.25);}
+
+/* TIPS FAB + SHEET */
+#tipsfab{position:fixed;bottom:calc(78px + env(safe-area-inset-bottom));right:13px;width:39px;height:39px;border-radius:50%;z-index:50;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);display:none;align-items:center;justify-content:center;font-size:16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);}
+#tipssheet{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);}
+#tipsinner{background:linear-gradient(180deg,#0d1b2a,#0a0f1e);border-top:1px solid rgba(245,158,11,.2);border-radius:18px 18px 0 0;padding:18px 15px;padding-bottom:calc(18px + env(safe-area-inset-bottom));max-height:75vh;overflow-y:auto;animation:slideUp .3s ease-out;}
+.tsh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.tst{font-size:12px;color:#f59e0b;font-weight:700;letter-spacing:.1em;}
+.tsc{background:none;border:none;color:#64748b;font-size:20px;cursor:pointer;}
+.tc{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:11px;margin-bottom:9px;}
+.ti{font-size:15px;margin-bottom:3px;}
+.tt{font-size:11px;font-weight:700;color:#f59e0b;margin-bottom:2px;letter-spacing:.07em;}
+.tx{font-size:11px;color:#64748b;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="flare"></div>
+
+<div id="installBanner">
+  <span>☀️ NOVA als App auf dem Homescreen installieren!</span>
+  <button class="btn-install-banner" id="btnInstall">Installieren</button>
+  <button class="btn-x" onclick="document.getElementById('installBanner').style.display='none'">✕</button>
+</div>
+
+<header>
+  <div class="hl">
+    <div class="logo">☀</div>
+    <div><div class="lname">NOVA</div><div class="lsub">SOLAR B2B AI</div></div>
+  </div>
+  <div class="hr">
+    <div class="vi" id="vi">
+      <div class="vbars">
+        <div class="vbar" id="vb1"></div><div class="vbar" id="vb2"></div>
+        <div class="vbar" id="vb3"></div><div class="vbar" id="vb4"></div>
+        <div class="vbar" id="vb5"></div>
+      </div>
+      <span>spricht</span>
+    </div>
+    <div class="fact" id="fact">⚡ ROI: 8-15%</div>
+    <div class="ctimer" id="ct" style="display:none;">
+      <div class="cdot"></div><span class="ctime" id="ctime">00:00</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- SETUP -->
+  <div id="setup">
+    <div class="si">
+      <div class="hero">
+        <span class="hero-emoji">☀️</span>
+        <div class="hero-title">Solar B2B Cold Call AI</div>
+        <div class="hero-sub">KI-Vertriebsgespräch mit Sprachausgabe</div>
+      </div>
+      <div class="card">
+        <label class="lbl">UNTERNEHMEN *</label>
+        <input class="inp" id="co" type="text" placeholder="z.B. Müller GmbH & Co. KG" autocomplete="organization"/>
+        <label class="lbl s">ANSPRECHPARTNER (optional)</label>
+        <input class="inp" id="ct2" type="text" placeholder="z.B. Herr Schneider, GF" autocomplete="name"/>
+        <div class="vtoggle">
+          <div>
+            <div class="vtlbl">🔊 NOVA spricht laut vor</div>
+            <div class="vtsub">Sprachausgabe über Lautsprecher</div>
+          </div>
+          <label class="tswitch">
+            <input type="checkbox" id="vtog" checked/>
+            <span class="tslider"></span>
+          </label>
+        </div>
+        <button class="btn-start" id="bstart" disabled onclick="startCall()">📞 CALL STARTEN</button>
+      </div>
+      <div class="ftags">
+        <span class="ftag">KI-Gespräch</span>
+        <span class="ftag">🔊 Sprachausgabe</span>
+        <span class="ftag">Einwände</span>
+        <span class="ftag">Terminbuchung</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat">
+    <div class="stagebar" id="sb"></div>
+    <div class="infobar">
+      <div>
+        <div class="ibname" id="ibn"></div>
+        <div class="ibcontact" id="ibc"></div>
+      </div>
+      <div class="ibr">
+        <button class="btn-mute" id="bmute" onclick="toggleMute()">🔊 AN</button>
+        <div class="ibcount" id="ibc2">0 Nachr.</div>
+      </div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="qr">
+      <button class="qbtn" onclick="qi('Kein Interesse')">Kein Interesse</button>
+      <button class="qbtn" onclick="qi('Wir sind Mieter')">Mieter</button>
+      <button class="qbtn" onclick="qi('Schicken Sie Infomaterial')">Info senden</button>
+      <button class="qbtn" onclick="qi('Ich bin nicht zuständig')">Nicht zuständig</button>
+      <button class="qbtn" onclick="qi('Ja, gerne mehr erfahren')">Interesse ✓</button>
+      <button class="qbtn" onclick="qi('Wir haben bereits Solar')">Haben Solar</button>
+      <button class="qbtn" onclick="qi('Keine Zeit gerade')">Keine Zeit</button>
+    </div>
+    <div class="iarea">
+      <textarea class="tinput" id="tin" rows="2" placeholder="Antwort des Interessenten..." onkeydown="hk(event)"></textarea>
+      <div class="ibtns">
+        <button class="bsend" id="bsend" onclick="send()">➤</button>
+        <button class="bend" onclick="endCall()">📵</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="tipsfab" onclick="openTips()">💡</button>
+<div id="tipssheet" onclick="if(event.target===this)closeTips()">
+  <div id="tipsinner">
+    <div class="tsh"><span class="tst">TIPPS & ARGUMENTE</span><button class="tsc" onclick="closeTips()">✕</button></div>
+    <div class="tc"><div class="ti">💰</div><div class="tt">ROI-Argument</div><div class="tx">Stromkosten um 40–60% senken. Amortisation in 5–7 Jahren.</div></div>
+    <div class="tc"><div class="ti">🌱</div><div class="tt">ESG-Ziele</div><div class="tx">CO₂-Reduzierung für Nachhaltigkeitsberichte und Lieferantenaudits.</div></div>
+    <div class="tc"><div class="ti">⚡</div><div class="tt">Energieunabhängigkeit</div><div class="tx">Schutz vor steigenden Strompreisen – eigene Versorgung aufbauen.</div></div>
+    <div class="tc"><div class="ti">🏗️</div><div class="tt">Kein Eigentümer?</div><div class="tx">PPA-Modell: Anlage auf dem Dach, kein Investment nötig.</div></div>
+    <div class="tc"><div class="ti">📋</div><div class="tt">Fördermittel</div><div class="tx">KfW-Förderung, BAFA-Zuschüsse und steuerliche Abschreibungen.</div></div>
+    <div class="tc"><div class="ti">📅</div><div class="tt">Klarer CTA</div><div class="tx">"30 Min. kostenlose Potenzialanalyse – unverbindlich und vor Ort."</div></div>
+    <div class="tc"><div class="ti">🔢</div><div class="tt">Qualifizierungs-Fragen</div><div class="tx">1. Jährliche Stromkosten?<br>2. Gebäudeeigentümer?<br>3. Nachhaltigkeitsziele?</div></div>
+  </div>
+</div>
+
+<script>
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// PWA install
+let dp=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;document.getElementById('installBanner').style.display='flex';});
+document.getElementById('btnInstall').addEventListener('click',async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;document.getElementById('installBanner').style.display='none';});
+
+// ── TTS ──
+const SY = window.speechSynthesis;
+let voiceOn=true, muted=false, speaking=false, bestVoice=null;
+
+function loadVoices(){
+  const vs=SY.getVoices();
+  const checks=[
+    v=>/de[-_]DE/i.test(v.lang)&&/female|anna|steffi|marlene|sarah|eva|lisa|katja/i.test(v.name),
+    v=>/de[-_]/i.test(v.lang),
+    v=>/^de/i.test(v.lang),
+    v=>/german/i.test(v.name),
+  ];
+  for(const fn of checks){const f=vs.find(fn);if(f){bestVoice=f;break;}}
+  if(!bestVoice&&vs.length)bestVoice=vs[0];
+}
+loadVoices();
+if(SY.onvoiceschanged!==undefined)SY.onvoiceschanged=loadVoices;
+
+function speak(text){
+  if(!voiceOn||muted||!SY)return;
+  SY.cancel();
+  const clean=text.replace(/[\u{1F300}-\u{1FFFF}]/gu,'').replace(/[*_~`#]/g,'').replace(/\s+/g,' ').trim();
+  const u=new SpeechSynthesisUtterance(clean);
+  u.lang='de-DE'; u.rate=1.05; u.pitch=1.1; u.volume=1.0;
+  if(bestVoice)u.voice=bestVoice;
+  u.onstart=()=>{speaking=true;setVI(true);};
+  u.onend=u.onerror=()=>{speaking=false;setVI(false);};
+  SY.speak(u);
+}
+function stopSpeak(){if(SY)SY.cancel();speaking=false;setVI(false);}
+
+function setVI(on){
+  const vi=document.getElementById('vi');
+  ['vb1','vb2','vb3','vb4','vb5'].forEach(id=>{
+    const el=document.getElementById(id);
+    on&&!muted?el.classList.add('on'):el.classList.remove('on');
+  });
+  vi.style.display=on&&!muted?'flex':'none';
+  // pulse on last AI avatar
+  document.querySelectorAll('.sp1,.sp2').forEach(e=>e.style.display='none');
+  if(on&&!muted){
+    const avs=document.querySelectorAll('.aiav');
+    if(avs.length){const last=avs[avs.length-1].parentNode;last.querySelector('.sp1').style.display='block';last.querySelector('.sp2').style.display='block';}
+  }
+}
+
+function toggleMute(){
+  muted=!muted;
+  const b=document.getElementById('bmute');
+  if(muted){stopSpeak();b.textContent='🔇 AUS';b.classList.add('off');}
+  else{b.textContent='🔊 AN';b.classList.remove('off');}
+}
+
+// ── STATE ──
+const STAGES=["Begrüßung","Qualifikation","Bedarfsanalyse","Einwände","Termin"];
+const FACTS=["ROI: 8-15% p.a.","Ersparnis: 40-60%","Amortis.: 5-7 J.","Laufzeit: 25+ J.","CO₂: -80%"];
+let msgs=[],active=false,secs=0,tiv=null,fIdx=0,stage=0,loading=false;
+
+setInterval(()=>{fIdx=(fIdx+1)%FACTS.length;document.getElementById('fact').textContent='⚡ '+FACTS[fIdx];},3000);
+
+function rStages(){
+  document.getElementById('sb').innerHTML=STAGES.map((s,i)=>`
+    <div class="si2">
+      <div class="sdot ${i<stage?'done':i===stage&&active?'active':''}">${i<stage?'✓':i+1}</div>
+      <span class="slbl ${i<stage?'done':i===stage&&active?'active':''}">${s}</span>
+    </div>${i<STAGES.length-1?'<div class="ssep"></div>':''}
+  `).join('');
+}
+rStages();
+
+document.getElementById('co').addEventListener('input',function(){document.getElementById('bstart').disabled=!this.value.trim();});
+['co','ct2'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')startCall();}));
+
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function setLoad(v){loading=v;document.getElementById('bsend').disabled=v;}
+
+function addMsg(role,text,doSpeak=true){
+  msgs.push({role,text,time:fmt(secs)});
+  document.getElementById('ibc2').textContent=msgs.length+' Nachr.';
+  const c=document.getElementById('msgs');
+  const r=document.createElement('div');
+  r.className='mrow'+(role==='user'?' u':'');
+  const mid='m'+Date.now()+Math.random();
+  if(role==='ai'){
+    r.innerHTML=`<div class="avwrap"><div class="sp1"></div><div class="sp2"></div><div class="av aiav">🤖</div></div>
+    <div class="mbody"><div class="bubble" id="${mid}">${text}</div>
+    <div class="mfoot"><span class="mmeta">NOVA · ${fmt(secs)}</span>
+    <button class="btn-replay" onclick="speak(document.getElementById('${mid}').textContent)">🔊</button></div></div>`;
+  } else {
+    r.innerHTML=`<div class="avwrap"><div class="av">👤</div></div>
+    <div class="mbody"><div class="bubble">${text}</div>
+    <div class="mfoot"><span class="mmeta">Interessent · ${fmt(secs)}</span></div></div>`;
+  }
+  c.appendChild(r);c.scrollTop=c.scrollHeight;
+  if(role==='ai'&&doSpeak)speak(text);
+}
+
+function showT(){
+  const c=document.getElementById('msgs');
+  const e=document.createElement('div');e.className='mrow';e.id='typ';
+  e.innerHTML=`<div class="avwrap"><div class="av">🤖</div></div><div class="mbody"><div class="bubble"><div class="tdots"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div></div></div>`;
+  c.appendChild(e);c.scrollTop=c.scrollHeight;
+}
+function hideT(){const e=document.getElementById('typ');if(e)e.remove();}
+
+async function claude(extra){
+  const am=msgs.map(m=>({role:m.role==='ai'?'assistant':'user',content:m.text}));
+  if(extra)am.push({role:'user',content:extra});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+      system:`Du bist NOVA, eine professionelle B2B-Vertriebsassistentin für Solarenergie. Du führst Cold Calls mit Unternehmen durch.\nZIEL: Termin für Bedarfsanalyse vereinbaren.\nQUALIFIZIERUNG: Stromkosten, Dachfläche, Eigentümer.\nEINWÄNDE:\n- Kein Interesse → ROI 40-60% Ersparnis + Frage nach Stromkosten\n- Zu teuer → Amortisation 5-7 Jahre, danach kostenloser Strom\n- Mieter → PPA-Modell, kein Investment nötig\n- Keine Zeit → Nur 15 Min für Erstgespräch\nTON: Professionell, direkt, auf Augenhöhe mit Entscheidern.\nAntworte NUR auf Deutsch. Max. 3 Sätze. Immer Folgefrage oder CTA am Ende.`,
+      messages:am})});
+  const d=await r.json();return d.content?.[0]?.text||'Verbindungsfehler.';
+}
+
+async function startCall(){
+  const co=document.getElementById('co').value.trim();
+  const ct=document.getElementById('ct2').value.trim();
+  if(!co)return;
+  voiceOn=document.getElementById('vtog').checked;
+  // unlock audio on iOS
+  if(voiceOn&&SY){const u=new SpeechSynthesisUtterance('');u.volume=0;SY.speak(u);}
+
+  document.getElementById('setup').style.display='none';
+  document.getElementById('chat').style.display='flex';
+  document.getElementById('tipsfab').style.display='flex';
+  document.getElementById('ibn').textContent=co;
+  document.getElementById('ibc').textContent=ct;
+  document.getElementById('ct').style.display='flex';
+  if(!voiceOn){muted=true;document.getElementById('bmute').textContent='🔇 AUS';document.getElementById('bmute').classList.add('off');}
+
+  active=true;secs=0;msgs=[];stage=0;rStages();
+  tiv=setInterval(()=>{secs++;document.getElementById('ctime').textContent=fmt(secs);},1000);
+
+  setLoad(true);showT();
+  try{
+    const init=`Starte Cold Call bei "${co}"${ct?` Ansprechpartner: "${ct}"`:''}. Starte mit professioneller Begrüßung.`;
+    const text=await claude(init);
+    hideT();
+    msgs=[{role:'ai',text,time:'00:00'}];
+    // render first message manually
+    const c=document.getElementById('msgs');
+    const r=document.createElement('div');r.className='mrow';
+    const mid='m'+Date.now();
+    r.innerHTML=`<div class="avwrap"><div class="sp1"></div><div class="sp2"></div><div class="av aiav">🤖</div></div>
+    <div class="mbody"><div class="bubble" id="${mid}">${text}</div>
+    <div class="mfoot"><span class="mmeta">NOVA · 00:00</span>
+    <button class="btn-replay" onclick="speak(document.getElementById('${mid}').textContent)">🔊</button></div></div>`;
+    c.appendChild(r);c.scrollTop=c.scrollHeight;
+    document.getElementById('ibc2').textContent='1 Nachr.';
+    speak(text);
+  }catch(e){hideT();addMsg('ai','Verbindungsfehler. Bitte erneut versuchen.',false);}
+  setLoad(false);
+}
+
+async function send(){
+  const tin=document.getElementById('tin');
+  const t=tin.value.trim();
+  if(!t||loading)return;
+  stopSpeak();tin.value='';
+  addMsg('user',t,false);
+  const um=msgs.filter(m=>m.role==='user').length;
+  if(um>stage*1.5&&stage<STAGES.length-1){stage++;rStages();}
+  setLoad(true);showT();
+  try{const rep=await claude(null);hideT();addMsg('ai',rep);}
+  catch(e){hideT();addMsg('ai','Verbindungsfehler.',false);}
+  setLoad(false);
+}
+
+function endCall(){
+  stopSpeak();clearInterval(tiv);
+  active=false;msgs=[];stage=0;secs=0;muted=false;
+  document.getElementById('setup').style.display='flex';
+  document.getElementById('chat').style.display='none';
+  document.getElementById('tipsfab').style.display='none';
+  document.getElementById('ct').style.display='none';
+  document.getElementById('vi').style.display='none';
+  document.getElementById('co').value='';document.getElementById('ct2').value='';
+  document.getElementById('bstart').disabled=true;
+  document.getElementById('msgs').innerHTML='';
+  document.getElementById('ibc2').textContent='0 Nachr.';
+  document.getElementById('bmute').textContent='🔊 AN';
+  document.getElementById('bmute').classList.remove('off');
+  document.getElementById('vtog').checked=true;voiceOn=true;
+  rStages();
+}
+
+function qi(t){stopSpeak();document.getElementById('tin').value=t;document.getElementById('tin').focus();}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function openTips(){document.getElementById('tipssheet').style.display='flex';}
+function closeTips(){document.getElementById('tipssheet').style.display='none';}
+</script>
+</body>
+</html>
