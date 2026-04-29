@@ -1,0 +1,15 @@
+{
+  "name": "NOVA – Solar B2B Cold Call AI",
+  "short_name": "NOVA Solar",
+  "description": "KI-gestützter B2B Cold Call Assistent für Solaranlagen",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0f1e",
+  "theme_color": "#f59e0b",
+  "lang": "de",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
